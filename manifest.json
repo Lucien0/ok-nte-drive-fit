@@ -1,7 +1,7 @@
 {
   "file_name": "nte_drive_fit",
   "script_name": "空幕 · 驱动块优先配装",
-  "version": "4.0.2",
+  "version": "4.0.3",
   "tasks": [
     [
       "nte_drive_fit",

@@ -34,19 +34,12 @@ def norm(frame):
 
 
 class DriveFitTask(NTEOneTimeTask, BaseNTETask):
-    # The host otherwise assigns the plugin title and hides us from Tasks.
-    @property
-    def group_name(self):
-        return None
-
-    @group_name.setter
-    def group_name(self, value):
-        pass
-
     def __init__(self,*args,**kwargs):
         super().__init__(*args,**kwargs)
         self.name="空幕 · 驱动块优先配装"
         self.icon = task_icon("kongmu")
+        if self.icon:
+            self.group_icon = self.icon
         self.description="卡带和驱动块均按20级、四条副属性全解锁评分。只装配，不自动强化。"
         self.instructions="简中大世界，16:9。首次背包建档，仅新增物品时用背包增量更新。用上次库存预览后打开最近报告，确认再应用。中断后从失败角色重试，跳过已完成角色。换账号或强化、分解、手动换装后请重新背包建档。"
         self.default_config.update({ORDER:[],MODE:ONLY,BORROW:True,OUT:FULL,SYNC:False,roster.NICK:""})
@@ -235,36 +228,3 @@ class DriveFitTask(NTEOneTimeTask, BaseNTETask):
         for p in plans:
             self.info_set(p['name'],f"卡带 #{p['card']} {p['card_name']} · 权重分 {p['old'] if p['old_known'] else '未知'} → {p['score']}")
         return plans
-
-
-def _register_manual_task():
-    # Share the inline registry with other installed task plugins, in either load order.
-    import inspect
-    from ok.ui.qt.plugins.imported_tabs import ImportedTabs
-    namespaces = getattr(ImportedTabs, '_inline_task_namespaces', None)
-    if namespaces is None:
-        original = ImportedTabs._create
-        if list(inspect.signature(original).parameters) != ['self', 'namespace', 'entry']:
-            return
-        namespaces = set()
-
-        def _create(self, namespace, entry):
-            if namespace not in namespaces:
-                return original(self, namespace, entry)
-            from ok.core.plugin_staging import finish_plugin_update
-            finish_plugin_update(namespace, error='\n'.join(entry.get('tab_errors', {}).values()) or None)
-
-        ImportedTabs._create = _create
-        ImportedTabs._inline_task_namespaces = namespaces
-    namespaces.add('nte_drive_fit')
-
-
-try:
-    _register_manual_task()
-except (ImportError, AttributeError) as exc:
-    import logging
-    logging.getLogger(__name__).warning('配装任务保留独立入口，无法合并到任务页: %s', exc)
-
-
-
-
